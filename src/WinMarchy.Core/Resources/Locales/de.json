@@ -473,7 +473,8 @@
     "saveFailed": "layouts.json lässt sich gerade nicht schreiben ({detail}). WinMarchy versucht es alle paar Sekunden wieder; bis dahin gilt der Stand im Speicher.",
     "gapRepaired": "Workspace {workspace}: Die Fenster ließen einen großen Teil frei, GlazeWM hielt dort eine leere Kachel. WinMarchy ordnet sie neu an.",
     "hiddenShown": "Der interne Workspace „{hidden}“ war zu sehen. WinMarchy zeigt dort wieder Workspace {workspace}.",
-    "orphansBack": "Workspace {workspace}: {count} Fenster lagen ohne Reihe auf dem Parkplatz und sind jetzt wieder Spalten."
+    "orphansBack": "Workspace {workspace}: {count} Fenster lagen ohne Reihe auf dem Parkplatz und sind jetzt wieder Spalten.",
+    "parkedCircle": "Zwei geparkte Spalten nahmen sich gegenseitig den Fokus; WinMarchy hält die Reihe an und zeigt den Workspace."
   },
 
   "scratchpad": {

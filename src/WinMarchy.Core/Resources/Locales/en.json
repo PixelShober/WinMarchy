@@ -473,7 +473,8 @@
     "saveFailed": "layouts.json cannot be written right now ({detail}). WinMarchy tries again every few seconds; until then the state in memory counts.",
     "gapRepaired": "Workspace {workspace}: the windows left a large part empty, GlazeWM kept an empty tile there. WinMarchy arranges them anew.",
     "hiddenShown": "The internal workspace “{hidden}” was showing. WinMarchy shows workspace {workspace} there again.",
-    "orphansBack": "Workspace {workspace}: {count} windows were parked without a row and are columns again."
+    "orphansBack": "Workspace {workspace}: {count} windows were parked without a row and are columns again.",
+    "parkedCircle": "Two parked columns kept taking the focus from each other; WinMarchy stops the row and shows the workspace."
   },
 
   "scratchpad": {
