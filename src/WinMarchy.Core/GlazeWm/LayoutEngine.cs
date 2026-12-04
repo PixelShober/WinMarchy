@@ -939,8 +939,11 @@ public sealed class LayoutEngine
                 await _ipc.CommandAsync($"move --workspace {GlazeConfig.StageWorkspace}", ct, id);
         foreach (var (id, x, width, visible) in placed)
         {
-            if (!visible || (present[id].State == "fullscreen" && !maximized.Contains(id))) continue;
+            if (!visible) continue;
+            // A column in full screen comes back from the parking place too, only its size stays:
+            // left there, focusing it showed the parking place (3 December, 17:59).
             if (present[id].Workspace != workspace) await _ipc.CommandAsync($"move --workspace {workspace}", ct, id);
+            if (present[id].State == "fullscreen" && !maximized.Contains(id)) continue;
             await _ipc.CommandAsync($"size --width {width}px --height {area.Height}px", ct, id);
             await _ipc.CommandAsync($"position --x-pos {x} --y-pos {area.Y}", ct, id);
         }
@@ -1016,7 +1019,7 @@ public sealed class LayoutEngine
         // A parked column brought to the front (Alt+Tab, the taskbar, a notification): its row
         // scrolls to it, on the workspace it belongs to.
         var focusedWindow = GlazeTree.WindowInfos(monitors).FirstOrDefault(w => w.Id == id);
-        if (hidden == GlazeConfig.StageWorkspace && focusedWindow != null && OwnerOf(focusedWindow) is { } owner)
+        if (hidden == GlazeConfig.StageWorkspace && focusedWindow != null && OwnerOf(focusedWindow) is { } owner && !ScrollingInCircles())
         {
             Log.Trace($"scrolling {owner}: parked column {id} got the focus, the row scrolls to it", "layout");
             await _ipc.CommandAsync($"focus --workspace {owner}", ct);
@@ -1042,6 +1045,24 @@ public sealed class LayoutEngine
             await _ipc.CommandAsync($"move --workspace {target}", ct, id);
             await _ipc.CommandAsync($"focus --container-id {id}", ct);
         }
+    }
+
+    /// <summary>When a parked column last pulled its row to it; a few in a row within moments are a circle.</summary>
+    readonly Queue<DateTime> _parkedFocus = new();
+
+    /// <summary>
+    /// Whether parked columns pulled their row more than three times within two seconds: two columns
+    /// taking the focus from each other. Then the screen only shows its workspace again, once logged.
+    /// Caller holds the gate.
+    /// </summary>
+    bool ScrollingInCircles()
+    {
+        var now = DateTime.UtcNow;
+        while (_parkedFocus.Count > 0 && now - _parkedFocus.Peek() > TimeSpan.FromSeconds(2)) _parkedFocus.Dequeue();
+        _parkedFocus.Enqueue(now);
+        if (_parkedFocus.Count <= 3) return false;
+        if (_parkedFocus.Count == 4) Log.Warn(L.T("layouts.parkedCircle"));
+        return true;
     }
 
     /// <summary>The open scrolling workspace a parked window is a column of; null if it is in no row. Caller holds the gate.</summary>
